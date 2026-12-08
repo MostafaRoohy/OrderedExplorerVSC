@@ -2,7 +2,7 @@
   "name": "ordered-explorer",
   "displayName": "Ordered Explorer",
   "description": "A native-looking workspace explorer with authoritative custom file ordering stored in .code-workspace settings.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "publisher": "mostafaroohy-local",
   "license": "MIT",
   "engines": {
@@ -589,36 +589,6 @@
           "group": "7_openIn@2"
         },
         {
-          "command": "orderedExplorer.moveUp",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@1"
-        },
-        {
-          "command": "orderedExplorer.moveDown",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@2"
-        },
-        {
-          "command": "orderedExplorer.moveToTop",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@3"
-        },
-        {
-          "command": "orderedExplorer.moveToBottom",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@4"
-        },
-        {
-          "command": "orderedExplorer.placeBefore",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@5"
-        },
-        {
-          "command": "orderedExplorer.placeAfter",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@6"
-        },
-        {
           "command": "orderedExplorer.removeCustomPosition",
           "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
           "group": "8_order@7"
@@ -702,36 +672,6 @@
           "command": "orderedExplorer.menuEmoji.openTerminal",
           "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.root) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
           "group": "7_openIn@2"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.moveUp",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@1"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.moveDown",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@2"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.moveToTop",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@3"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.moveToBottom",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@4"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.placeBefore",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@5"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.placeAfter",
-          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
-          "group": "8_order@6"
         },
         {
           "command": "orderedExplorer.menuEmoji.removeCustomPosition",
@@ -941,72 +881,12 @@
       ],
       "orderedExplorer.submenu.order": [
         {
-          "command": "orderedExplorer.moveUp",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@1"
-        },
-        {
-          "command": "orderedExplorer.moveDown",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@2"
-        },
-        {
-          "command": "orderedExplorer.moveToTop",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@3"
-        },
-        {
-          "command": "orderedExplorer.moveToBottom",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@4"
-        },
-        {
-          "command": "orderedExplorer.placeBefore",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@5"
-        },
-        {
-          "command": "orderedExplorer.placeAfter",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@6"
-        },
-        {
           "command": "orderedExplorer.removeCustomPosition",
           "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
           "group": "1_items@7"
         }
       ],
       "orderedExplorer.submenu.orderEmoji": [
-        {
-          "command": "orderedExplorer.menuEmoji.moveUp",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@1"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.moveDown",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@2"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.moveToTop",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@3"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.moveToBottom",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@4"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.placeBefore",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@5"
-        },
-        {
-          "command": "orderedExplorer.menuEmoji.placeAfter",
-          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",
-          "group": "1_items@6"
-        },
         {
           "command": "orderedExplorer.menuEmoji.removeCustomPosition",
           "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder)",

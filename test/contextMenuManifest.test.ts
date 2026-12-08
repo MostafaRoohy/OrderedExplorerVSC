@@ -15,6 +15,7 @@ type PackageManifest = {
         commands: Array<{ command: string; title: string }>;
         submenus: Array<{ id: string; label: string }>;
         menus: Record<string, MenuEntry[]>;
+        keybindings: Array<{ command: string; key: string; when: string }>;
         configuration: Array<{
             title: string;
             order: number;
@@ -213,12 +214,6 @@ describe('context-menu manifest', () => {
             'orderedExplorer.copyProjectStructure',
             'orderedExplorer.revealInOS',
             'orderedExplorer.openTerminal',
-            'orderedExplorer.moveUp',
-            'orderedExplorer.moveDown',
-            'orderedExplorer.moveToTop',
-            'orderedExplorer.moveToBottom',
-            'orderedExplorer.placeBefore',
-            'orderedExplorer.placeAfter',
             'orderedExplorer.removeCustomPosition',
         ]);
         expect(plain.filter((command) => command === 'orderedExplorer.compareSelected')).toHaveLength(1);
@@ -251,14 +246,39 @@ describe('context-menu manifest', () => {
             'orderedExplorer.copyProjectStructure',
         ]);
         expect(submenuCommands('orderedExplorer.submenu.order')).toEqual([
-            'orderedExplorer.moveUp',
-            'orderedExplorer.moveDown',
-            'orderedExplorer.moveToTop',
-            'orderedExplorer.moveToBottom',
-            'orderedExplorer.placeBefore',
-            'orderedExplorer.placeAfter',
             'orderedExplorer.removeCustomPosition',
         ]);
+        expect(submenuCommands('orderedExplorer.submenu.orderEmoji')).toEqual([
+            'orderedExplorer.menuEmoji.removeCustomPosition',
+        ]);
+    });
+
+    it('omits movement actions from every context-menu presentation without removing commands', () => {
+        const movements = [
+            'moveUp', 'moveDown', 'moveToTop', 'moveToBottom', 'placeBefore', 'placeAfter',
+        ];
+        const commands = new Set(manifest.contributes.commands.map((entry) => entry.command));
+        const contextCommands = Object.entries(manifest.contributes.menus)
+            .filter(([menu]) => menu !== 'commandPalette')
+            .flatMap(([, entries]) => entries.map((entry) => entry.command));
+        for (const movement of movements) {
+            const canonical = `orderedExplorer.${movement}`;
+            expect(commands.has(canonical)).toBe(true);
+            expect(contextCommands).not.toContain(canonical);
+            expect(contextCommands).not.toContain(`orderedExplorer.menuEmoji.${movement}`);
+        }
+        for (const emoji of [false, true]) {
+            const prefix = emoji ? 'orderedExplorer.menuEmoji.' : 'orderedExplorer.';
+            expect(commandsFor('view/item/context', false, emoji))
+                .toContain(`${prefix}removeCustomPosition`);
+        }
+    });
+
+    it('preserves the focused-tree Alt+Up and Alt+Down shortcuts', () => {
+        expect(manifest.contributes.keybindings).toEqual(expect.arrayContaining([
+            { command: 'orderedExplorer.moveUp', key: 'alt+up', when: 'focusedView == orderedExplorer.files' },
+            { command: 'orderedExplorer.moveDown', key: 'alt+down', when: 'focusedView == orderedExplorer.files' },
+        ]));
     });
 
     it('uses concise submenu-specific labels', () => {

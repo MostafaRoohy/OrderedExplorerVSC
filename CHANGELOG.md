@@ -1,5 +1,9 @@
 # Change Log
 
+## 1.3.0 — 2026-11-08
+
+- Remove the six move and placement actions from flat and grouped context menus, with or without emoji labels. Preserve their commands, existing Alt+Up/Alt+Down shortcuts, and Remove Custom Position.
+
 ## 1.2.0 — 2026-11-08
 
 - Use VS Code's native resource-label tooltips for files, directories and workspace roots instead of custom Markdown URI code blocks.
