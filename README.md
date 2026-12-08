@@ -6,24 +6,24 @@ The order is stored in the saved `.code-workspace` file under its `settings` obj
 
 ## Install a prebuilt VSIX
 
-When you already have `ordered-explorer-1.4.0.vsix`, install it from VS Code:
+When you already have `ordered-explorer-1.5.0.vsix`, install it from VS Code:
 
 1. Open **Extensions**.
 2. Open the `...` menu.
 3. Choose **Install from VSIX...**.
-4. Select `ordered-explorer-1.4.0.vsix`.
+4. Select `ordered-explorer-1.5.0.vsix`.
 5. Reload VS Code.
 
 Or install it from a terminal opened in the directory containing the VSIX:
 
 ```bash
-code --install-extension ./ordered-explorer-1.4.0.vsix
+code --install-extension ./ordered-explorer-1.5.0.vsix
 ```
 
 Use `--force` when reinstalling the same extension version after rebuilding it:
 
 ```bash
-code --install-extension ./ordered-explorer-1.4.0.vsix --force
+code --install-extension ./ordered-explorer-1.5.0.vsix --force
 ```
 
 ## Build a VSIX from source
@@ -60,13 +60,13 @@ After the command succeeds, the generated package appears in the repository root
 
 ```text
 OrderedExplorerVSC/
-└── ordered-explorer-1.4.0.vsix
+└── ordered-explorer-1.5.0.vsix
 ```
 
 Install that generated package with:
 
 ```bash
-code --install-extension ./ordered-explorer-1.4.0.vsix
+code --install-extension ./ordered-explorer-1.5.0.vsix
 ```
 
 ### Build from a downloaded source archive
@@ -78,7 +78,7 @@ npm ci
 npm run package:vsix
 ```
 
-The result is the same `ordered-explorer-1.4.0.vsix` file in the project root.
+The result is the same `ordered-explorer-1.5.0.vsix` file in the project root.
 
 ### What the packaging command does
 
@@ -171,10 +171,10 @@ On Linux and Windows, you can also enable the VS Code command-line launcher and 
 
 #### Reinstalling does not appear to change the extension
 
-When rebuilding version `1.4.0`, force the reinstall and reload VS Code:
+When rebuilding version `1.5.0`, force the reinstall and reload VS Code:
 
 ```bash
-code --install-extension ./ordered-explorer-1.4.0.vsix --force
+code --install-extension ./ordered-explorer-1.5.0.vsix --force
 ```
 
 For distributed releases, increment the `version` field in `package.json` before packaging a new release.
@@ -259,6 +259,115 @@ Directories are **not** moved ahead of explicitly ordered files. The array is au
 
 Keys in `orderedExplorer.directoryOrder` are POSIX-style paths relative to the workspace root.
 
+## Universal splitters
+
+Splitters divide a physical directory's authoritative order into independent,
+collapsible logical sections. They are virtual metadata, not files or folders.
+Each splitter controls the visibility of subsequent sibling entries up to the
+next splitter or the end of the same physical directory. Entries before the
+first splitter are unaffected. A splitter is a zero-depth boundary: it is never
+the parent of any resource. All entries retain their original visual indentation,
+physical paths, and directory ordering.
+
+Right-click a file or directory and use **Splitter → Add Splitter Above...**
+or **Add Splitter Below...**. On a folder or workspace root, **Add Splitter
+Inside...** inserts a boundary at the start of its contents. In flat context
+menus, these commands appear directly.
+
+- Leave the name empty for an unnamed, visually blank header.
+- Enter `---` (or any longer run of hyphens) for a horizontal line.
+- Enter `Group A---`, `── Models ──`, or any single-line Unicode label for a named divider.
+- Activate the splitter row to toggle its range: single-click or double-click according to VS Code's `workbench.list.openMode` setting. Alternatively, press Enter or use **Toggle Splitter Fold** from the context menu.
+- Press **F2** to rename a selected splitter; **Delete** removes only its boundary, never its files.
+- **Alt+Up/Down** moves the selected boundary or resource through the flattened logical directory, including across sections.
+- Drag a resource onto a splitter to put it immediately after that boundary. Splitter-originated drag moves are disabled by default; enable `orderedExplorer.splitters.allowDragAndDrop` to drag a splitter onto a sibling and place it before that sibling.
+- Use **Move Splitter Section Up/Down** from the Command Palette to move a whole section together with its members instead of shifting its boundary.
+
+Splitters are non-collapsible leaf rows in the native tree API; folding is
+implemented by filtering the physical directory's sibling sequence. No extra
+indentation level is introduced. The optional chevron is hidden by default,
+and Method 2 uses tiny raised Unicode letters and superscript digits in the
+primary label by default.
+Method 1 uses the smaller, subdued native description label instead. Neither
+method creates a resource URI or invisible icon. Stored names, identities,
+tooltips and accessible names remain intact.
+With the indicator and counts disabled, an unnamed splitter has
+no visible label or icon. Fold state is remembered locally per workspace,
+separately from shared ordering settings. Explicit reveal and intentional
+auto-reveal unfold only ranges needed to reach the resource; Collapse All
+preserves splitter fold states by default, while collapsing physical
+directories and keeping workspace roots expanded. Optional
+`splitters.collapseOnCollapseAll` also folds configured splitter ranges.
+
+### Splitter configuration
+
+The ordering arrays accept the following shorthand as well as ordinary
+filenames and the existing wildcard:
+
+```jsonc
+"orderedExplorer.directoryOrder": {
+    "pt/domain": [
+        "__init__.py",
+        "//",
+        "identity.py",
+        "venue.py",
+        "// ---",
+        "source.py",
+        "observation.py",
+        "// Primitives---",
+        "number.py",
+        "unit.py",
+        "*"
+    ]
+}
+```
+
+These are quoted strings, not JSON comments. Repeated blank or identical
+labels are allowed. UI edits use a canonical form such as
+`"// [unique-id] Primitives---"` (or `"// [unique-id]"` for a blank name)
+to preserve identities when labels and positions change. Shorthand is
+normalized to stable, distinct identities when ordering is saved.
+The same syntax works at workspace roots and inside multi-root configurations.
+Earlier extension versions ignore splitter strings as nonexistent resources.
+
+The wildcard remains at its original logical position. Unlisted entries belong
+to the section containing `*` (or to the final section if the wildcard is absent).
+Reordering materializes the existing directory contents, including excluded
+entries, without discarding other configured names or the wildcard.
+
+| Setting | Default | Behavior |
+|---|---|---|
+| `orderedExplorer.splitters.visible` | `true` | Show splitters and apply their fold states; disabling shows all resources |
+| `orderedExplorer.splitters.showIndicator` | `false` | Display a chevron for expanded/collapsed state |
+| `orderedExplorer.splitters.collapseOnCollapseAll` | `false` | Also fold splitter ranges when Collapse All is clicked; otherwise preserve their existing fold states |
+| `orderedExplorer.splitters.allowDragAndDrop` | `false` | Allow dragging splitters within their physical parent. Disabled rejects splitter and mixed-selection drops in Ordered Explorer; file drops onto splitters and keyboard movement remain available |
+| `orderedExplorer.splitters.renderingMethod` | `"method2"` | `"method1"`: smaller native descriptions with a left margin; `"method2"`: aligned primary labels |
+| `orderedExplorer.splitters.method2FontSize` | `"tiny"` | Method 2 only: `"normal"` original spelling, `"small"` small capitals, `"tiny"` raised modifier letters with small-cap fallback. Both compact presets use superscript ASCII digits. Visual approximations, not actual font-size or row-height changes |
+| `orderedExplorer.splitters.showItemCount` | `false` | Display the number of non-excluded direct resources in each range, even when folded |
+| `orderedExplorer.splitters.includeInClipboard` | `false` | Include explicit `[Splitter: name]` annotations in hierarchy/content copies |
+
+Normal file commands, paths, editor reveal, icons and filesystem operations
+continue to target physical resources. Mixed selections containing splitters
+are rejected by filesystem commands; logical reorder commands remain available.
+Clipboard exports never attempt to read a splitter as a file, and collapsing a
+section does not omit its resources from a directory's hierarchy/content export.
+
+### Splitter Extension Host smoke test
+
+The optional smoke test runs in a disposable workspace and VS Code profile,
+using the installed executable rather than downloading a different version.
+After compiling, run (Linux example):
+
+```bash
+npm run compile
+VSCODE_EXECUTABLE_PATH=/usr/share/code/code VSCODE_HEADLESS=1 node runSplitterHostTests.mjs
+```
+
+Omit `VSCODE_HEADLESS=1` when testing with a graphical display. The harness
+checks the real Extension Host API, command registration, workspace metadata
+mutations, and physical resource preservation; manual UI testing is still
+needed for mouse gestures and appearance.
+
 ## The `*` token
 
 `*` represents all currently unlisted files and folders.
@@ -340,7 +449,8 @@ Blank-space double-click creation is intentionally not implemented. The stable V
 
 Ordered Explorer contributes one **Collapse All** button:
 
-- It collapses directory descendants only.
+- It collapses directory descendants only by default, preserving expanded and folded splitter states.
+- Enable `orderedExplorer.splitters.collapseOnCollapseAll` to also fold configured splitter ranges.
 - Workspace roots are immediately restored to their expanded state.
 - There is no Expand All action because recursively opening every directory is visually chaotic and unnecessarily expensive.
 

@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { ExplorerNode } from '../explorer/node';
+import { ExplorerNode, isSplitter } from '../explorer/node';
 import { OrderedExplorerProvider } from '../explorer/provider';
 import { languageForPath, looksBinary, renderTree, TreeEntry } from './aiCopyFormat';
 
@@ -124,16 +124,23 @@ export class AiCopyService {
             return { name: node.name, isDirectory: false, children: [] };
         }
 
-        const children = token.isCancellationRequested
-            ? []
-            : await this.provider.getDirectoryChildren(node);
+        const children = token.isCancellationRequested ? []
+            : this.provider.includesSplittersInClipboard(node)
+                ? await this.provider.getOrderRows(node)
+                : await this.provider.getDirectoryChildren(node);
         const entries: TreeEntry[] = [];
 
         for (const child of children) {
             if (token.isCancellationRequested) {
                 break;
             }
-            entries.push(await this.collect(child, files, token, collectFiles));
+            if (isSplitter(child)) {
+                // Render a clearly identified annotation, never a fake file
+                // or directory, and never attempt to read it from the disk.
+                entries.push({ name: child.name, isDirectory: false, children: [], isSplitter: true });
+            } else {
+                entries.push(await this.collect(child, files, token, collectFiles));
+            }
         }
 
         return { name: node.name, isDirectory: true, children: entries };

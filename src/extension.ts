@@ -12,7 +12,7 @@ import { ExplorerWatcher } from './services/watcher';
 export function activate(context: vscode.ExtensionContext): void {
     const orderConfiguration = new OrderConfigurationService();
     const exclusions = new ExclusionService();
-    const provider = new OrderedExplorerProvider(orderConfiguration, exclusions);
+    const provider = new OrderedExplorerProvider(orderConfiguration, exclusions, context.workspaceState);
     const fileOperations = new FileOperationsService(provider, orderConfiguration);
     const aiCopy = new AiCopyService(provider);
     const reorder = new ReorderService(provider, orderConfiguration);
@@ -20,6 +20,7 @@ export function activate(context: vscode.ExtensionContext): void {
         provider,
         fileOperations,
         reorder,
+        orderConfiguration,
     );
 
     const treeView = vscode.window.createTreeView('orderedExplorer.files', {
@@ -45,9 +46,25 @@ export function activate(context: vscode.ExtensionContext): void {
         provider,
         commands,
         watcher,
-        vscode.workspace.onDidRenameFiles(() => provider.refresh()),
+        vscode.workspace.onDidRenameFiles((event) => {
+            provider.refresh();
+            void orderConfiguration.mutate(async () => {
+                for (const { oldUri, newUri } of event.files) {
+                    await orderConfiguration.syncNativeRename(oldUri, newUri);
+                }
+            }).catch((error: unknown) => {
+                void vscode.window.showWarningMessage(`Ordered Explorer could not synchronize renamed resource ordering: ${String(error)}`);
+            }).finally(() => provider.refresh());
+        }),
         vscode.workspace.onDidCreateFiles(() => provider.refresh()),
-        vscode.workspace.onDidDeleteFiles(() => provider.refresh()),
+        vscode.workspace.onDidDeleteFiles((event) => {
+            provider.refresh();
+            void orderConfiguration.mutate(async () => {
+                for (const uri of event.files) await orderConfiguration.syncNativeDelete(uri);
+            }).catch((error: unknown) => {
+                void vscode.window.showWarningMessage(`Ordered Explorer could not synchronize deleted resource ordering: ${String(error)}`);
+            }).finally(() => provider.refresh());
+        }),
     );
 
     void commands.initialize();

@@ -122,6 +122,8 @@ describe('context-menu manifest', () => {
             ['orderedExplorer.submenu.contentEmoji', '🤖 Content'],
             ['orderedExplorer.submenu.order', 'Order'],
             ['orderedExplorer.submenu.orderEmoji', '↕️ Order'],
+            ['orderedExplorer.submenu.splitter', 'Splitter'],
+            ['orderedExplorer.submenu.splitterEmoji', '↕️ Splitter'],
         ]));
     });
 
@@ -134,6 +136,7 @@ describe('context-menu manifest', () => {
             'Ordered Explorer: Behavior',
             'Ordered Explorer: Deletion',
             'Ordered Explorer: Context Menu',
+            'Ordered Explorer: Splitters',
         ]);
         expect(Object.keys(properties).sort()).toEqual([
             'orderedExplorer.autoReveal',
@@ -148,12 +151,20 @@ describe('context-menu manifest', () => {
             'orderedExplorer.order',
             'orderedExplorer.roots',
             'orderedExplorer.showExcludedFiles',
+            'orderedExplorer.splitters.allowDragAndDrop',
+            'orderedExplorer.splitters.collapseOnCollapseAll',
+            'orderedExplorer.splitters.includeInClipboard',
+            'orderedExplorer.splitters.method2FontSize',
+            'orderedExplorer.splitters.renderingMethod',
+            'orderedExplorer.splitters.showIndicator',
+            'orderedExplorer.splitters.showItemCount',
+            'orderedExplorer.splitters.visible',
         ]);
         const legacy = properties['orderedExplorer.confirmDelete']!;
         const active = Object.entries(properties)
             .filter(([name]) => name !== 'orderedExplorer.confirmDelete')
             .map(([, property]) => property);
-        expect(active).toHaveLength(11);
+        expect(active).toHaveLength(19);
         for (const property of active) {
             expect(property.scope).toBe('window');
             expect(property.markdownDescription).toBeTruthy();
@@ -206,6 +217,7 @@ describe('context-menu manifest', () => {
             'submenu:orderedExplorer.submenu.path',
             'submenu:orderedExplorer.submenu.content',
             'submenu:orderedExplorer.submenu.order',
+            'submenu:orderedExplorer.submenu.splitter',
         ]);
     });
 
@@ -230,6 +242,9 @@ describe('context-menu manifest', () => {
             'orderedExplorer.revealInOS',
             'orderedExplorer.openTerminal',
             'orderedExplorer.removeCustomPosition',
+            'orderedExplorer.addSplitterAbove',
+            'orderedExplorer.addSplitterBelow',
+            'orderedExplorer.addSplitterInside',
         ]);
         expect(plain.filter((command) => command === 'orderedExplorer.compareSelected')).toHaveLength(1);
     });

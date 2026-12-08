@@ -54,9 +54,10 @@ describe('editor tab reveal command', () => {
     const clicked = new host.Uri('/workspace/nested/clicked.ts');
     const node = { id: 'clicked-node' };
     const resolveNode = vi.fn<(uri: vscode.Uri) => Promise<unknown>>();
+    const prepareReveal = vi.fn<() => Promise<boolean>>();
     const reveal = vi.fn<(node: unknown, options: unknown) => Promise<void>>();
     const configuration = { get: vi.fn(() => ({ autoReveal: false })) };
-    const tree = { visible: false, reveal, onDidCollapseElement: () => ({ dispose() {} }) };
+    const tree = { visible: false, reveal, onDidCollapseElement: () => ({ dispose() {} }), onDidExpandElement: () => ({ dispose() {} }) };
     let controller: CommandController;
 
     beforeEach(() => {
@@ -66,10 +67,11 @@ describe('editor tab reveal command', () => {
         tree.visible = false;
         configuration.get.mockReturnValue({ autoReveal: false });
         resolveNode.mockResolvedValue(node);
+        prepareReveal.mockResolvedValue(true);
         reveal.mockResolvedValue(undefined);
         controller = new CommandController(
             tree as unknown as vscode.TreeView<ExplorerNode>,
-            { resolveNode } as unknown as OrderedExplorerProvider,
+            { resolveNode, prepareReveal } as unknown as OrderedExplorerProvider,
             {} as FileOperationsService,
             {} as ReorderService,
             configuration as unknown as OrderConfigurationService,

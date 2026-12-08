@@ -6,7 +6,7 @@ import type {
     RootOrderConfig,
     StaleOrderReport,
 } from '../types';
-import { joinRelative, normalizeRelativePath } from '../util/path';
+import { basename, joinRelative, normalizeRelativePath, parentRelativePath, relativePath } from '../util/path';
 import { insertBeforeWildcard, normalizeOrder } from './sorter';
 
 const SECTION = 'orderedExplorer';
@@ -20,9 +20,21 @@ function cloneDirectoryOrder(
 }
 
 export class OrderConfigurationService {
+    private pending: Promise<unknown> = Promise.resolve();
+
+    // All extension-driven order edits share a single queue, including file
+    // rename/move/delete metadata updates and splitter/reordering operations.
+    public mutate<T>(operation: () => Promise<T>): Promise<T> {
+        const result = this.pending.then(operation);
+        this.pending = result.catch(() => undefined);
+        return result;
+    }
+
     public get(folder: vscode.WorkspaceFolder): ExplorerConfig {
         const configuration = vscode.workspace.getConfiguration(SECTION, folder.uri);
         const rootConfig = this.getRootConfig(configuration, folder);
+        const method = configuration.get<string>('splitters.renderingMethod', 'method2');
+        const fontSize = configuration.get<string>('splitters.method2FontSize', 'tiny');
 
         return {
             order: normalizeOrder(rootConfig.order),
@@ -39,6 +51,14 @@ export class OrderConfigurationService {
                 'confirmPermanentDelete',
             ),
             followSymlinks: configuration.get<boolean>('followSymlinks', false),
+            showSplitters: configuration.get<boolean>('splitters.visible', true),
+            showSplitterItemCount: configuration.get<boolean>('splitters.showItemCount', false),
+            showSplitterIndicator: configuration.get<boolean>('splitters.showIndicator', false),
+            collapseSplittersOnCollapseAll: configuration.get<boolean>('splitters.collapseOnCollapseAll', false),
+            allowSplitterDragAndDrop: configuration.get<boolean>('splitters.allowDragAndDrop', false) === true,
+            splitterRenderingMethod: method === 'method1' ? 'method1' : 'method2',
+            splitterMethod2FontSize: fontSize === 'normal' || fontSize === 'small' ? fontSize : 'tiny',
+            includeSplittersInClipboard: configuration.get<boolean>('splitters.includeInClipboard', false),
         };
     }
 
@@ -127,6 +147,7 @@ export class OrderConfigurationService {
         sourceRelativePath: string,
         destinationRelativePath: string,
         isDirectory: boolean,
+        destinationName: string = name,
     ): Promise<void> {
         const sourceOrder = this.getOrder(folder, sourceParent);
         if (sourceOrder.includes(name)) {
@@ -141,7 +162,7 @@ export class OrderConfigurationService {
         await this.updateOrder(
             folder,
             destinationParent,
-            insertBeforeWildcard(destinationOrder, name),
+            insertBeforeWildcard(destinationOrder, destinationName),
         );
 
         if (isDirectory) {
@@ -172,6 +193,78 @@ export class OrderConfigurationService {
         if (isDirectory) {
             await this.removeDirectoryPrefix(folder, relativePath);
         }
+    }
+
+    public async moveAcrossRoots(
+        sourceFolder: vscode.WorkspaceFolder,
+        destinationFolder: vscode.WorkspaceFolder,
+        sourceParent: string,
+        destinationParent: string,
+        name: string,
+        sourceRelativePath: string,
+        destinationRelativePath: string,
+        isDirectory: boolean,
+        destinationName: string = name,
+    ): Promise<void> {
+        // Capture nested metadata before removing the source. Splitter tokens
+        // are copied unchanged along with all other directory order entries.
+        const transferred = isDirectory
+            ? Object.entries(this.get(sourceFolder).directoryOrder)
+                .filter(([key]) => key === sourceRelativePath || key.startsWith(`${sourceRelativePath}/`))
+                .map(([key, value]) => [
+                    joinRelative(destinationRelativePath, key.slice(sourceRelativePath.length).replace(/^\//, '')),
+                    [...value],
+                ] as const)
+            : [];
+        await this.deleteEntry(sourceFolder, sourceParent, name, sourceRelativePath, isDirectory);
+        const destinationOrder = this.getOrder(destinationFolder, destinationParent);
+        await this.updateOrder(destinationFolder, destinationParent, insertBeforeWildcard(destinationOrder, destinationName));
+        if (transferred.length) {
+            const next = cloneDirectoryOrder(this.get(destinationFolder).directoryOrder);
+            for (const [key, value] of transferred) next[key] = [...value];
+            await this.replaceDirectoryOrder(destinationFolder, next);
+        }
+    }
+
+    // VS Code's native file operations emit these events, whereas
+    // workspace.fs operations do not. Keep tracked ordering metadata intact
+    // when the user renames or moves resources from the native Explorer too.
+    public async syncNativeRename(oldUri: vscode.Uri, newUri: vscode.Uri): Promise<void> {
+        const source = vscode.workspace.getWorkspaceFolder(oldUri);
+        if (!source) return;
+        const oldPath = relativePath(source, oldUri);
+        if (!oldPath) return; // Workspace roots are managed by VS Code.
+        const oldParent = parentRelativePath(source, oldUri);
+        const oldName = basename(oldUri);
+        const config = this.get(source);
+        const hasNestedOrder = Object.keys(config.directoryOrder).some((key) => key === oldPath || key.startsWith(oldPath + '/'));
+        if (!hasNestedOrder && !this.getOrder(source, oldParent).includes(oldName)) return;
+        const destination = vscode.workspace.getWorkspaceFolder(newUri);
+        if (!destination) {
+            await this.deleteEntry(source, oldParent, oldName, oldPath, hasNestedOrder);
+            return;
+        }
+        const newPath = relativePath(destination, newUri);
+        if (!newPath) return;
+        const newParent = parentRelativePath(destination, newUri);
+        const newName = basename(newUri);
+        if (source.index !== destination.index) {
+            await this.moveAcrossRoots(source, destination, oldParent, newParent, oldName, oldPath, newPath, hasNestedOrder, newName);
+        } else if (oldParent === newParent) {
+            await this.renameEntry(source, oldParent, oldName, newName, oldPath, newPath, hasNestedOrder);
+        } else {
+            await this.moveEntry(source, oldParent, newParent, oldName, oldPath, newPath, hasNestedOrder, newName);
+        }
+    }
+
+    public async syncNativeDelete(uri: vscode.Uri): Promise<void> {
+        const folder = vscode.workspace.getWorkspaceFolder(uri);
+        if (!folder) return;
+        const path = relativePath(folder, uri);
+        if (!path) return;
+        // Removing matching nested metadata does not require the deleted
+        // resource's stat. A file cannot contain a physical directory.
+        await this.deleteEntry(folder, parentRelativePath(folder, uri), basename(uri), path, true);
     }
 
     private getDeleteConfirmation(

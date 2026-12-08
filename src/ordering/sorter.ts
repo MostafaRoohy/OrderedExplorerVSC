@@ -1,4 +1,5 @@
 import type { FallbackSort } from '../types';
+import { isSplitterToken, normalizeSplitter, splitterToken } from './splitter';
 
 export interface SortableEntry {
     readonly name: string;
@@ -101,9 +102,21 @@ export function applyAuthoritativeOrder<T extends SortableEntry>(
 export function normalizeOrder(order: readonly string[]): string[] {
     const result: string[] = [];
     const seen = new Set<string>();
+    const splitterIds = new Set<string>();
+    const occurrences = new Map<string, number>();
 
     for (const item of order) {
         const value = item.trim();
+        if (isSplitterToken(value)) {
+            const occurrence = occurrences.get(value) ?? 0;
+            occurrences.set(value, occurrence + 1);
+            const spec = normalizeSplitter(value, occurrence);
+            if (!splitterIds.has(spec.id)) {
+                splitterIds.add(spec.id);
+                result.push(splitterToken(spec));
+            }
+            continue;
+        }
         if (!value || seen.has(value)) {
             continue;
         }
@@ -112,6 +125,27 @@ export function normalizeOrder(order: readonly string[]): string[] {
     }
 
     return result.length ? result : ['*'];
+}
+
+// Expand the wildcard for editing/visual layout, retaining its original
+// location (and stale configured names) as future-file placement metadata.
+export function materializeOrder<T extends SortableEntry>(
+    entries: readonly T[],
+    order: readonly string[],
+    mode: FallbackSort,
+): string[] {
+    const normalized = normalizeOrder(order);
+    const explicit = new Set(normalized);
+    const unlisted = entries.filter((entry) => !explicit.has(entry.name))
+        .sort((left, right) => fallbackCompare(left, right, mode))
+        .map((entry) => entry.name);
+    const result: string[] = [];
+    for (const token of normalized) {
+        if (token === '*') result.push(...unlisted);
+        result.push(token);
+    }
+    if (!explicit.has('*')) result.push(...unlisted, '*');
+    return result;
 }
 
 export function insertBeforeWildcard(order: readonly string[], name: string): string[] {

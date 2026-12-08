@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { ExplorerNode } from '../explorer/node';
+import { ExplorerNode, isSplitter, type TreeNode } from '../explorer/node';
 import { OrderedExplorerProvider } from '../explorer/provider';
 import { OrderConfigurationService } from '../ordering/config';
 import { ReorderService } from '../ordering/reorder';
@@ -31,6 +31,12 @@ const MENU_PRESENTATION_ALIASES: Readonly<Record<string, string>> = {
     'orderedExplorer.menuEmoji.placeBefore':                   'orderedExplorer.placeBefore',
     'orderedExplorer.menuEmoji.placeAfter':                    'orderedExplorer.placeAfter',
     'orderedExplorer.menuEmoji.removeCustomPosition':          'orderedExplorer.removeCustomPosition',
+    'orderedExplorer.menuEmoji.addSplitterAbove':              'orderedExplorer.addSplitterAbove',
+    'orderedExplorer.menuEmoji.addSplitterBelow':              'orderedExplorer.addSplitterBelow',
+    'orderedExplorer.menuEmoji.addSplitterInside':             'orderedExplorer.addSplitterInside',
+    'orderedExplorer.menuEmoji.renameSplitter':                'orderedExplorer.renameSplitter',
+    'orderedExplorer.menuEmoji.removeSplitter':                'orderedExplorer.removeSplitter',
+    'orderedExplorer.menuEmoji.toggleSplitterFold':            'orderedExplorer.toggleSplitterFold',
     'orderedExplorer.menuSubmenu.newFile':                     'orderedExplorer.newFile',
     'orderedExplorer.menuSubmenu.newFolder':                   'orderedExplorer.newFolder',
     'orderedExplorer.menuSubmenu.delete':                      'orderedExplorer.delete',
@@ -51,7 +57,7 @@ export class CommandController implements vscode.Disposable {
     private isCollapsingAll = false;
 
     public constructor(
-        private readonly treeView: vscode.TreeView<ExplorerNode>,
+        private readonly treeView: vscode.TreeView<TreeNode>,
         private readonly provider: OrderedExplorerProvider,
         private readonly fileOperations: FileOperationsService,
         private readonly reorder: ReorderService,
@@ -81,12 +87,12 @@ export class CommandController implements vscode.Disposable {
         this.register('orderedExplorer.newFolder', (item) => this.fileOperations.createFolder(
             this.resolvePrimary(item),
         ));
-        this.register('orderedExplorer.rename', (item) =>
-            this.fileOperations.rename(this.resolvePrimary(item)));
+        this.register('orderedExplorer.rename', (item, selected) =>
+            this.renameSelection(item, selected));
         this.register('orderedExplorer.delete', (item, selected) =>
-            this.fileOperations.delete(this.resolveNodes(item, selected), false));
+            this.deleteSelection(item, selected, false));
         this.register('orderedExplorer.deletePermanently', (item, selected) =>
-            this.fileOperations.delete(this.resolveNodes(item, selected), true));
+            this.deleteSelection(item, selected, true));
         this.register('orderedExplorer.copy', (item, selected) =>
             this.fileOperations.copy(this.resolveNodes(item, selected), false));
         this.register('orderedExplorer.cut', (item, selected) =>
@@ -108,19 +114,34 @@ export class CommandController implements vscode.Disposable {
         this.register('orderedExplorer.compareSelected', (item, selected) =>
             this.fileOperations.compare(this.resolveNodes(item, selected)));
         this.register('orderedExplorer.moveUp', (item, selected) =>
-            this.reorder.moveUp(this.resolveNodes(item, selected)));
+            this.reorderSelection(item, selected, (nodes) => this.reorder.moveUp(nodes)));
         this.register('orderedExplorer.moveDown', (item, selected) =>
-            this.reorder.moveDown(this.resolveNodes(item, selected)));
+            this.reorderSelection(item, selected, (nodes) => this.reorder.moveDown(nodes)));
         this.register('orderedExplorer.moveToTop', (item, selected) =>
-            this.reorder.moveToTop(this.resolveNodes(item, selected)));
+            this.reorderSelection(item, selected, (nodes) => this.reorder.moveToTop(nodes)));
         this.register('orderedExplorer.moveToBottom', (item, selected) =>
-            this.reorder.moveToBottom(this.resolveNodes(item, selected)));
+            this.reorderSelection(item, selected, (nodes) => this.reorder.moveToBottom(nodes)));
         this.register('orderedExplorer.placeBefore', (item, selected) =>
-            this.reorder.placeBefore(this.resolveNodes(item, selected)));
+            this.reorderSelection(item, selected, (nodes) => this.reorder.placeBefore(nodes)));
         this.register('orderedExplorer.placeAfter', (item, selected) =>
-            this.reorder.placeAfter(this.resolveNodes(item, selected)));
+            this.reorderSelection(item, selected, (nodes) => this.reorder.placeAfter(nodes)));
         this.register('orderedExplorer.removeCustomPosition', (item, selected) =>
             this.reorder.removeCustomPosition(this.resolveNodes(item, selected)));
+        this.register('orderedExplorer.addSplitterAbove', (item) => this.addSplitter(item, 'above'));
+        this.register('orderedExplorer.addSplitterBelow', (item) => this.addSplitter(item, 'below'));
+        this.register('orderedExplorer.addSplitterInside', (item) => this.addSplitter(item, 'inside'));
+        this.register('orderedExplorer.renameSplitter', (item, selected) => {
+            const nodes = this.resolveTreeNodes(item, selected);
+            if (nodes.length === 1 && isSplitter(nodes[0])) return this.reorder.renameSplitter(nodes[0]);
+        });
+        this.register('orderedExplorer.removeSplitter', (item, selected) => {
+            const nodes = this.resolveTreeNodes(item, selected);
+            if (nodes.length && nodes.every(isSplitter)) return this.reorder.removeSplitters(nodes);
+        });
+        this.register('orderedExplorer.moveSectionUp', (item) => this.moveSection(item, 'up'));
+        this.register('orderedExplorer.moveSectionDown', (item) => this.moveSection(item, 'down'));
+        this.register('orderedExplorer.toggleSplitters', () => this.toggleSplitters());
+        this.register('orderedExplorer.toggleSplitterFold', (item) => this.toggleSplitterFold(item));
         this.register('orderedExplorer.openWorkspaceFile', async () => {
             if (vscode.workspace.workspaceFile) {
                 await vscode.commands.executeCommand('vscode.open', vscode.workspace.workspaceFile);
@@ -142,7 +163,7 @@ export class CommandController implements vscode.Disposable {
             vscode.window.tabGroups.onDidChangeTabGroups(() => this.autoReveal.tabsChanged()),
             this.treeView.onDidCollapseElement(({ element }) => {
                 this.autoReveal.cancel();
-                if (element.isWorkspaceRoot && !this.isCollapsingAll) {
+                if (!isSplitter(element) && element.isWorkspaceRoot && !this.isCollapsingAll) {
                     void this.keepRootExpanded(element);
                 }
             }),
@@ -182,6 +203,11 @@ export class CommandController implements vscode.Disposable {
             return;
         }
         try {
+            const stillCurrent = () => isCurrent()
+                && vscode.window.activeTextEditor === editor
+                && mayRevealTree(this.treeView.visible, allowViewActivation)
+                && (allowViewActivation || this.configuration.get(folder).autoReveal);
+            if (!await this.provider.prepareReveal(node, stillCurrent) || !stillCurrent()) return;
             await this.treeView.reveal(node, {
                 select,
                 focus: false,
@@ -218,6 +244,10 @@ export class CommandController implements vscode.Disposable {
         // view visibility. Cancel any reveal queued during node resolution.
         this.autoReveal.cancel();
         try {
+            if (!await this.provider.prepareReveal(node)) {
+                void vscode.window.showWarningMessage('The requested resource is not available in Ordered Explorer.');
+                return;
+            }
             await this.treeView.reveal(node, { select: true, focus: true, expand: false });
         } catch {
             void vscode.window.showWarningMessage('Could not reveal the requested resource in Ordered Explorer. It may be excluded or no longer exist.');
@@ -252,13 +282,13 @@ export class CommandController implements vscode.Disposable {
         };
     }
 
-    private register<Item = ExplorerNode>(
+    private register<Item = TreeNode>(
         command: string,
-        handler: (item?: Item, selected?: readonly ExplorerNode[]) => unknown,
+        handler: (item?: Item, selected?: readonly TreeNode[]) => unknown,
     ): void {
         this.disposables.push(vscode.commands.registerCommand(
             command,
-            async (item?: Item, selected?: readonly ExplorerNode[]) => {
+            async (item?: Item, selected?: readonly TreeNode[]) => {
                 try {
                     await handler(item, selected);
                 } catch (error) {
@@ -277,10 +307,10 @@ export class CommandController implements vscode.Disposable {
         ));
     }
 
-    private resolveNodes(
-        item?: ExplorerNode,
-        selected?: readonly ExplorerNode[],
-    ): ExplorerNode[] {
+    private resolveTreeNodes(
+        item?: TreeNode,
+        selected?: readonly TreeNode[],
+    ): TreeNode[] {
         const selection = selected?.length ? [...selected] : [...this.treeView.selection];
         const resolved = item && !selection.some((node) => node.id === item.id)
             ? [item]
@@ -289,8 +319,85 @@ export class CommandController implements vscode.Disposable {
         return resolved;
     }
 
-    private resolvePrimary(item?: ExplorerNode): ExplorerNode | undefined {
-        return item ?? this.treeView.selection[0];
+    private resolveNodes(item?: TreeNode, selected?: readonly TreeNode[]): ExplorerNode[] {
+        const nodes = this.resolveTreeNodes(item, selected);
+        if (nodes.some(isSplitter)) throw new Error('This filesystem operation is not available for splitters or mixed selections.');
+        return nodes.filter((node): node is ExplorerNode => !isSplitter(node));
+    }
+
+    private resolvePrimary(item?: TreeNode): ExplorerNode | undefined {
+        const node = item ?? this.treeView.selection[0];
+        if (isSplitter(node)) throw new Error('This filesystem operation is not available for splitters.');
+        return node;
+    }
+
+    private async renameSelection(item?: TreeNode, selected?: readonly TreeNode[]): Promise<void> {
+        const nodes = this.resolveTreeNodes(item, selected);
+        if (nodes.some(isSplitter)) {
+            if (nodes.length === 1 && isSplitter(nodes[0])) {
+                await this.reorder.renameSplitter(nodes[0]);
+                return;
+            }
+            throw new Error('Select exactly one splitter to rename it.');
+        }
+        await this.fileOperations.rename(this.resolvePrimary(item));
+    }
+
+    private async deleteSelection(item: TreeNode | undefined, selected: readonly TreeNode[] | undefined, permanently: boolean): Promise<void> {
+        const nodes = this.resolveTreeNodes(item, selected);
+        if (nodes.some(isSplitter)) {
+            if (!nodes.every(isSplitter)) throw new Error('Select only splitters or only filesystem resources before deleting.');
+            await this.reorder.removeSplitters(nodes);
+            return;
+        }
+        await this.fileOperations.delete(this.resolveNodes(item, selected), permanently);
+    }
+
+    private async addSplitter(item: TreeNode | undefined, where: 'above' | 'below' | 'inside'): Promise<void> {
+        const target = item ?? this.treeView.selection[0];
+        const splitter = await this.reorder.addSplitter(target, where);
+        if (splitter) await this.focusTreeNode(splitter);
+    }
+
+    private async moveSection(item: TreeNode | undefined, direction: 'up' | 'down'): Promise<void> {
+        const target = item ?? this.treeView.selection[0];
+        if (!isSplitter(target)) return;
+        await this.reorder.moveSection(target, direction);
+        await this.focusTreeNode(target);
+    }
+
+    private async toggleSplitterFold(item?: TreeNode): Promise<void> {
+        const target = item ?? this.treeView.selection[0];
+        if (!isSplitter(target)) return;
+        this.autoReveal.cancel();
+        const current = await this.provider.resolveTreeNode(target);
+        if (!isSplitter(current)) return;
+        this.autoReveal.cancel();
+        this.provider.setSplitterExpanded(current, !this.provider.isSplitterExpanded(current));
+        // The boundary stays visible and has the same ID in either state.
+    }
+
+    private async reorderSelection(
+        item: TreeNode | undefined,
+        selected: readonly TreeNode[] | undefined,
+        move: (nodes: readonly TreeNode[]) => Promise<void>,
+    ): Promise<void> {
+        const nodes = this.resolveTreeNodes(item, selected);
+        await move(nodes);
+        if (nodes.length === 1 && nodes[0]) await this.focusTreeNode(nodes[0]);
+    }
+
+    private async focusTreeNode(node: TreeNode): Promise<void> {
+        if (!this.treeView.visible) return;
+        this.autoReveal.cancel();
+        try {
+            // Unfold a destination range if the selected resource moved into
+            // it, so keyboard-driven reordering can continue.
+            const current = await this.provider.resolveTreeNode(node);
+            if (!current) return;
+            if (!isSplitter(current) && !await this.provider.prepareReveal(current)) return;
+            await this.treeView.reveal(current, { select: true, focus: true, expand: false });
+        } catch { /* The item may have disappeared during refresh. */ }
     }
 
     private async collapseAll(): Promise<void> {
@@ -304,6 +411,7 @@ export class CommandController implements vscode.Disposable {
             this.isCollapsingAll = false;
         }
 
+        this.provider.collapseAllSplitters();
         const roots = await this.provider.getChildren();
         for (const root of roots) {
             await this.keepRootExpanded(root);
@@ -336,6 +444,18 @@ export class CommandController implements vscode.Disposable {
         await vscode.workspace.getConfiguration('orderedExplorer', folder.uri).update(
             'showExcludedFiles',
             !current,
+            vscode.ConfigurationTarget.Workspace,
+        );
+        this.provider.refresh();
+    }
+
+    private async toggleSplitters(): Promise<void> {
+        const folder = this.treeView.selection[0]?.workspaceFolder
+            ?? vscode.workspace.workspaceFolders?.[0];
+        if (!folder) return;
+        await vscode.workspace.getConfiguration('orderedExplorer', folder.uri).update(
+            'splitters.visible',
+            !this.configuration.get(folder).showSplitters,
             vscode.ConfigurationTarget.Workspace,
         );
         this.provider.refresh();

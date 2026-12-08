@@ -123,7 +123,7 @@ export class FileOperationsService {
         const oldRelative = node.relativePath;
         const newRelative = relativePath(node.workspaceFolder, destination);
         await vscode.workspace.fs.rename(node.uri, destination, { overwrite: false });
-        await this.orderConfiguration.renameEntry(
+        await this.orderConfiguration.mutate(() => this.orderConfiguration.renameEntry(
             node.workspaceFolder,
             parentRelativePath(node.workspaceFolder, node.uri),
             node.name,
@@ -131,7 +131,7 @@ export class FileOperationsService {
             oldRelative,
             newRelative,
             node.isDirectory,
-        );
+        ));
         this.provider.refresh(node.parent);
     }
 
@@ -177,13 +177,13 @@ export class FileOperationsService {
                 }
             }
 
-            await this.orderConfiguration.deleteEntry(
+            await this.orderConfiguration.mutate(() => this.orderConfiguration.deleteEntry(
                 node.workspaceFolder,
                 parentRelativePath(node.workspaceFolder, node.uri),
                 node.name,
                 node.relativePath,
                 node.isDirectory,
-            );
+            ));
         }
 
         this.provider.refresh();
@@ -258,8 +258,10 @@ export class FileOperationsService {
     public async moveToDirectory(
         nodes: readonly ExplorerNode[],
         destinationDirectory: vscode.Uri,
-    ): Promise<void> {
+    ): Promise<vscode.Uri[]> {
+        const moved: vscode.Uri[] = [];
         for (const node of nodes) {
+            if (node.isWorkspaceRoot) continue;
             if (isEqualOrParent(node.uri, destinationDirectory)) {
                 void vscode.window.showErrorMessage(
                     `Cannot move “${node.name}” into itself or one of its descendants.`,
@@ -299,7 +301,7 @@ export class FileOperationsService {
             }
 
             if (destinationFolder && destinationFolder.index === sourceFolder.index) {
-                await this.orderConfiguration.moveEntry(
+                await this.orderConfiguration.mutate(() => this.orderConfiguration.moveEntry(
                     sourceFolder,
                     sourceParent,
                     parentRelativePath(destinationFolder, destination),
@@ -307,27 +309,32 @@ export class FileOperationsService {
                     sourceRelative,
                     relativePath(destinationFolder, destination),
                     node.isDirectory,
-                );
+                ));
+            } else if (destinationFolder) {
+                await this.orderConfiguration.mutate(() => this.orderConfiguration.moveAcrossRoots(
+                    sourceFolder,
+                    destinationFolder,
+                    sourceParent,
+                    parentRelativePath(destinationFolder, destination),
+                    node.name,
+                    sourceRelative,
+                    relativePath(destinationFolder, destination),
+                    node.isDirectory,
+                ));
             } else {
-                await this.orderConfiguration.deleteEntry(
+                await this.orderConfiguration.mutate(() => this.orderConfiguration.deleteEntry(
                     sourceFolder,
                     sourceParent,
                     node.name,
                     sourceRelative,
                     node.isDirectory,
-                );
-                if (destinationFolder) {
-                    const destinationParent = parentRelativePath(destinationFolder, destination);
-                    const order = this.orderConfiguration.getOrder(destinationFolder, destinationParent);
-                    const wildcard = order.indexOf('*');
-                    const next = [...order.filter((item) => item !== node.name)];
-                    next.splice(wildcard >= 0 ? wildcard : next.length, 0, node.name);
-                    await this.orderConfiguration.updateOrder(destinationFolder, destinationParent, next);
-                }
+                ));
             }
+            moved.push(destination);
         }
 
         this.provider.refresh();
+        return moved;
     }
 
     public async copyPath(nodes: readonly ExplorerNode[], relative: boolean): Promise<void> {

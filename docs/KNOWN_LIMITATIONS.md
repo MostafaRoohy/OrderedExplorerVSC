@@ -20,7 +20,33 @@ The public drag/drop API reports the target tree item but not whether the pointe
 
 - Drop on a file in the same directory: place dragged items before that file.
 - Drop on a directory: move dragged items into that directory.
+- Drop a resource on a splitter: place it immediately after that boundary, moving it to the splitter's physical directory if necessary.
+- With `orderedExplorer.splitters.allowDragAndDrop` enabled, drop a splitter onto a sibling to move the boundary before that sibling. Splitters cannot be dragged to a different physical directory. By default, splitter-originated moves (including mixed selections) are blocked in Ordered Explorer. The native API cannot disable per-item drag gestures or their visual feedback, nor control other views' handling of host-generated drag metadata.
 - Use Place Before/After commands for explicit placement.
+
+## Splitter presentation
+
+The stable TreeView API does not expose custom row heights, CSS, width-responsive
+horizontal rules, or per-row double-click events. Splitters are flat leaf rows;
+folding hides sibling ranges without indenting them. An optional chevron
+(off by default) is an icon, not a native expansion twistie. Method 1 uses
+the native description renderer (90% font size and 0.5em left margin in
+VS Code 1.144.0) with a zero-width primary label. Method 2 (default) uses
+primary labels without additional description spacing before the name.
+Method 2's normal, small and tiny presets change glyph appearance only,
+not actual font size. The tiny preset (default) uses raised modifier letters
+where available, with small-cap fallback. Both compact presets use superscript
+ASCII digits because Unicode has no separate small-cap digit set. Glyph
+proportions and fallback fonts vary; non-ASCII characters, combining sequences
+and divider lines are not substituted. Both methods retain original accessible names and
+tooltips, but name-based tree navigation may not match the original spelling
+unless Method 2 uses normal size. Neither method creates a synthetic URI
+or an invisible icon. All rows retain
+the Workbench's fixed height. Row activation follows the Workbench's
+`workbench.list.openMode` setting (single or double click); no global preference
+is changed. The context-menu toggle and keyboard activation work independently
+of mouse preference. Empty boundaries remain visible and hyphen runs are
+rendered as text-based horizontal lines.
 
 ## Compact folders and file nesting
 
@@ -32,7 +58,11 @@ Cut/copy/paste state belongs to Ordered Explorer. It does not read the private c
 
 ## External rename inference
 
-Filesystem watchers report create/delete/change. An external rename may appear as delete plus create, so the old order entry can become stale. Stale entries do not affect rendering and can be cleaned through the context menu.
+Native VS Code rename/delete events synchronize tracked order metadata, as do
+extension-driven operations. Filesystem watchers report create/delete/change.
+A rename performed outside VS Code (for example in a terminal) may appear as
+delete plus create, so the old order entry can become stale. Such stale names
+do not affect rendering. Editing the ordering arrays directly can remove them.
 
 ## Workspace setting location
 

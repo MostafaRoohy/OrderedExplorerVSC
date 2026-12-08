@@ -4,6 +4,7 @@ export interface TreeEntry {
     readonly name: string;
     readonly isDirectory: boolean;
     readonly children: TreeEntry[];
+    readonly isSplitter?: boolean;
 }
 
 export function renderTree(entries: readonly TreeEntry[]): string {
@@ -11,7 +12,10 @@ export function renderTree(entries: readonly TreeEntry[]): string {
 
     const visit = (entry: TreeEntry, prefix: string, isLast: boolean, isRoot: boolean): void => {
         const connector = isRoot ? '' : (isLast ? '└── ' : '├── ');
-        lines.push(`${prefix}${connector}${entry.name}${entry.isDirectory ? '/' : ''}`);
+        const label = entry.isSplitter
+            ? `[Splitter${entry.name ? ': ' + entry.name : ''}]`
+            : entry.name + (entry.isDirectory ? '/' : '');
+        lines.push(`${prefix}${connector}${label}`);
 
         const childPrefix = isRoot
             ? ''

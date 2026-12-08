@@ -30,7 +30,9 @@ export function parentRelativePath(folder: vscode.WorkspaceFolder, uri: vscode.U
 export function basename(uri: vscode.Uri): string {
     const value = uri.path.replace(/\/$/, '');
     const index = value.lastIndexOf('/');
-    return decodeURIComponent(index < 0 ? value : value.slice(index + 1));
+    // VS Code Uri.path is already decoded. Decoding it again corrupts literal
+    // percent sequences and can turn an ordinary name into a splitter token.
+    return index < 0 ? value : value.slice(index + 1);
 }
 
 export function dirname(uri: vscode.Uri): vscode.Uri {

@@ -11,6 +11,7 @@ tsconfig.json
 package-lock.json
 .gitignore
 runIntegrationTests.mjs
+runSplitterHostTests.mjs
 
 COMMIT_MESSAGE.md
 VERIFICATION.md

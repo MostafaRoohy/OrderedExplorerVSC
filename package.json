@@ -2,7 +2,7 @@
   "name": "ordered-explorer",
   "displayName": "Ordered Explorer",
   "description": "A native-looking workspace explorer with authoritative custom file ordering stored in .code-workspace settings.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "publisher": "mostafaroohy-local",
   "license": "MIT",
   "engines": {
@@ -382,6 +382,81 @@
         "command": "orderedExplorer.menuSubmenuEmoji.openTerminal",
         "title": "💻 Integrated Terminal",
         "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.addSplitterAbove",
+        "title": "Add Splitter Above...",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.menuEmoji.addSplitterAbove",
+        "title": "➕ Add Splitter Above...",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.addSplitterBelow",
+        "title": "Add Splitter Below...",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.menuEmoji.addSplitterBelow",
+        "title": "➕ Add Splitter Below...",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.addSplitterInside",
+        "title": "Add Splitter Inside...",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.menuEmoji.addSplitterInside",
+        "title": "➕ Add Splitter Inside...",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.renameSplitter",
+        "title": "Rename Splitter...",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.menuEmoji.renameSplitter",
+        "title": "✏️ Rename Splitter...",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.removeSplitter",
+        "title": "Remove Splitter",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.menuEmoji.removeSplitter",
+        "title": "🧹 Remove Splitter",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.moveSectionUp",
+        "title": "Move Splitter Section Up",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.moveSectionDown",
+        "title": "Move Splitter Section Down",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.toggleSplitters",
+        "title": "Toggle Splitters",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.toggleSplitterFold",
+        "title": "Toggle Splitter Fold",
+        "category": "Ordered Explorer"
+      },
+      {
+        "command": "orderedExplorer.menuEmoji.toggleSplitterFold",
+        "title": "↕️ Toggle Splitter Fold",
+        "category": "Ordered Explorer"
       }
     ],
     "menus": {
@@ -689,6 +764,76 @@
           "command": "orderedExplorer.menuEmoji.removeCustomPosition",
           "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
           "group": "8_order@7"
+        },
+        {
+          "submenu": "orderedExplorer.submenu.splitter",
+          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.root || viewItem == orderedExplorer.splitter) && config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "9_splitter@1"
+        },
+        {
+          "command": "orderedExplorer.addSplitterAbove",
+          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.splitter) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "9_splitter@1"
+        },
+        {
+          "command": "orderedExplorer.addSplitterBelow",
+          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.splitter) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "9_splitter@2"
+        },
+        {
+          "command": "orderedExplorer.addSplitterInside",
+          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.folder || viewItem == orderedExplorer.root) && !config.orderedExplorer.contextMenu.useSubmenus && !config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "9_splitter@3"
+        },
+        {
+          "command": "orderedExplorer.renameSplitter",
+          "when": "view == orderedExplorer.files && viewItem == orderedExplorer.splitter && !config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "1_primary@1"
+        },
+        {
+          "command": "orderedExplorer.removeSplitter",
+          "when": "view == orderedExplorer.files && viewItem == orderedExplorer.splitter && !config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "1_primary@2"
+        },
+        {
+          "submenu": "orderedExplorer.submenu.splitterEmoji",
+          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.root || viewItem == orderedExplorer.splitter) && config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "9_splitter@1"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterAbove",
+          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.splitter) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "9_splitter@1"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterBelow",
+          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.splitter) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "9_splitter@2"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterInside",
+          "when": "view == orderedExplorer.files && (viewItem == orderedExplorer.folder || viewItem == orderedExplorer.root) && !config.orderedExplorer.contextMenu.useSubmenus && config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "9_splitter@3"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.renameSplitter",
+          "when": "view == orderedExplorer.files && viewItem == orderedExplorer.splitter && config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "1_primary@1"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.removeSplitter",
+          "when": "view == orderedExplorer.files && viewItem == orderedExplorer.splitter && config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "1_primary@2"
+        },
+        {
+          "command": "orderedExplorer.toggleSplitterFold",
+          "when": "view == orderedExplorer.files && viewItem == orderedExplorer.splitter && !config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "1_primary@0"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.toggleSplitterFold",
+          "when": "view == orderedExplorer.files && viewItem == orderedExplorer.splitter && config.orderedExplorer.contextMenu.useEmojiTitles",
+          "group": "1_primary@0"
         }
       ],
       "commandPalette": [
@@ -830,6 +975,30 @@
         },
         {
           "command": "orderedExplorer.menuSubmenuEmoji.openTerminal",
+          "when": "false"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterAbove",
+          "when": "false"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterBelow",
+          "when": "false"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterInside",
+          "when": "false"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.renameSplitter",
+          "when": "false"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.removeSplitter",
+          "when": "false"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.toggleSplitterFold",
           "when": "false"
         }
       ],
@@ -1000,6 +1169,40 @@
           "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.root)",
           "group": "1_items@2"
         }
+      ],
+      "orderedExplorer.submenu.splitter": [
+        {
+          "command": "orderedExplorer.addSplitterAbove",
+          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.splitter)",
+          "group": "1_items@1"
+        },
+        {
+          "command": "orderedExplorer.addSplitterBelow",
+          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.splitter)",
+          "group": "1_items@2"
+        },
+        {
+          "command": "orderedExplorer.addSplitterInside",
+          "when": "(viewItem == orderedExplorer.folder || viewItem == orderedExplorer.root)",
+          "group": "1_items@3"
+        }
+      ],
+      "orderedExplorer.submenu.splitterEmoji": [
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterAbove",
+          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.splitter)",
+          "group": "1_items@1"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterBelow",
+          "when": "(viewItem == orderedExplorer.file || viewItem == orderedExplorer.folder || viewItem == orderedExplorer.splitter)",
+          "group": "1_items@2"
+        },
+        {
+          "command": "orderedExplorer.menuEmoji.addSplitterInside",
+          "when": "(viewItem == orderedExplorer.folder || viewItem == orderedExplorer.root)",
+          "group": "1_items@3"
+        }
       ]
     },
     "keybindings": [
@@ -1063,9 +1266,9 @@
             "items": {
               "type": "string"
             },
-            "description": "Authoritative final order for direct children of a single workspace root. Use * for all unlisted entries. In multi-root workspaces, use orderedExplorer.roots.",
+            "description": "Authoritative final order for direct children of a single workspace root. Use * for all unlisted entries. In multi-root workspaces, use orderedExplorer.roots. Splitter strings begin with //; use the Add Splitter commands to assign stable identities.",
             "order": 10,
-            "markdownDescription": "Authoritative final order for direct children of a single workspace root. Use `*` for all unlisted entries."
+            "markdownDescription": "Authoritative final order for direct children of a single workspace root. Use `*` for all unlisted entries. Splitter strings begin with //; use the Add Splitter commands to assign stable identities."
           },
           "orderedExplorer.directoryOrder": {
             "type": "object",
@@ -1077,9 +1280,9 @@
                 "type": "string"
               }
             },
-            "description": "Authoritative final orders for nested directories. Keys are POSIX-style paths relative to the workspace root.",
+            "description": "Authoritative final orders for nested directories. Keys are POSIX-style paths relative to the workspace root. Splitter strings begin with //; use the Add Splitter commands to assign stable identities.",
             "order": 20,
-            "markdownDescription": "Authoritative final orders for nested directories. Keys are POSIX-style paths relative to the workspace root."
+            "markdownDescription": "Authoritative final orders for nested directories. Keys are POSIX-style paths relative to the workspace root. Splitter strings begin with //; use the Add Splitter commands to assign stable identities."
           },
           "orderedExplorer.roots": {
             "type": "object",
@@ -1105,9 +1308,9 @@
                 }
               }
             },
-            "description": "Per-root ordering for multi-root workspaces, keyed by workspace-folder name.",
+            "description": "Per-root ordering for multi-root workspaces, keyed by workspace-folder name. Splitter strings begin with //; use the Add Splitter commands to assign stable identities.",
             "order": 30,
-            "markdownDescription": "Per-root ordering for multi-root workspaces, keyed by workspace-folder name."
+            "markdownDescription": "Per-root ordering for multi-root workspaces, keyed by workspace-folder name. Splitter strings begin with //; use the Add Splitter commands to assign stable identities."
           },
           "orderedExplorer.fallbackSort": {
             "type": "string",
@@ -1215,6 +1418,80 @@
             "markdownDescription": "Prefix Ordered Explorer right-click menu and submenu titles with emoji symbols."
           }
         }
+      },
+      {
+        "title": "Ordered Explorer: Splitters",
+        "order": 50,
+        "properties": {
+          "orderedExplorer.splitters.visible": {
+            "type": "boolean",
+            "scope": "window",
+            "default": true,
+            "description": "Show flat splitters and respect their fold states. Turning this off shows all resources without removing splitter metadata.",
+            "order": 10,
+            "markdownDescription": "Show flat splitters and respect their fold states. Turning this off shows all resources without removing splitter metadata."
+          },
+          "orderedExplorer.splitters.showItemCount": {
+            "type": "boolean",
+            "scope": "window",
+            "default": false,
+            "description": "Show the number of non-excluded direct resources in the splitter range, even when folded.",
+            "order": 20,
+            "markdownDescription": "Show the number of non-excluded direct resources in the splitter range, even when folded."
+          },
+          "orderedExplorer.splitters.includeInClipboard": {
+            "type": "boolean",
+            "scope": "window",
+            "default": false,
+            "description": "Include explicit splitter annotations in copied hierarchy and content. Files retain their physical paths.",
+            "order": 30,
+            "markdownDescription": "Include explicit splitter annotations in copied hierarchy and content. Files retain their physical paths."
+          },
+          "orderedExplorer.splitters.showIndicator": {
+            "type": "boolean",
+            "scope": "window",
+            "default": false,
+            "description": "Show a chevron icon indicating whether a flat splitter range is expanded or collapsed. Disable for a blank or text-only boundary.",
+            "order": 40,
+            "markdownDescription": "Show a chevron icon indicating whether a flat splitter range is expanded or collapsed. Disable for a blank or text-only boundary."
+          },
+          "orderedExplorer.splitters.renderingMethod": {
+            "type": "string",
+            "scope": "window",
+            "enum": ["method1", "method2"],
+            "enumDescriptions": ["Method 1: smaller, subdued native description text with a zero-width primary label. The native description margin remains.", "Method 2: primary label with configurable glyph style and no additional description margin before the name."],
+            "default": "method2",
+            "description": "Choose the native splitter label rendering method. Method 2 is the default and avoids additional description spacing.",
+            "order": 50,
+            "markdownDescription": "Choose the native splitter label rendering method. Method 2 is the default and avoids additional description spacing."
+          },
+          "orderedExplorer.splitters.method2FontSize": {
+            "type": "string",
+            "scope": "window",
+            "enum": ["normal", "small", "tiny"],
+            "enumDescriptions": ["Original spelling and native glyphs.", "Unicode small capitals for basic Latin letters and superscript digits.", "Smaller-looking raised modifier letters with small-cap fallback and superscript digits."],
+            "default": "tiny",
+            "description": "Method 2 only: choose an approximate visual text size. These presets substitute glyphs, not actual font sizes or row heights. Appearance depends on the active font.",
+            "order": 60,
+            "markdownDescription": "Method 2 only: choose an approximate visual text size. These presets substitute glyphs, not actual font sizes or row heights. Appearance depends on the active font."
+          },
+          "orderedExplorer.splitters.collapseOnCollapseAll": {
+            "type": "boolean",
+            "scope": "window",
+            "default": false,
+            "description": "Also fold splitter ranges when Collapse All is clicked. Disabled by default to preserve each splitter's existing fold state while collapsing directories.",
+            "order": 70,
+            "markdownDescription": "Also fold splitter ranges when **Collapse All** is clicked. Disabled by default to preserve each splitter's existing fold state while collapsing directories."
+          },
+          "orderedExplorer.splitters.allowDragAndDrop": {
+            "type": "boolean",
+            "scope": "window",
+            "default": false,
+            "description": "Allow moving splitters by drag and drop within their physical parent folder. Disabled by default; drops containing splitters are ignored. Dropping files onto splitters and keyboard reordering remain available.",
+            "order": 80,
+            "markdownDescription": "Allow moving splitters by drag and drop within their physical parent folder. Disabled by default; drops containing splitters are ignored. Dropping files onto splitters and keyboard reordering remain available. VS Code may still show its native drag animation."
+          }
+        }
       }
     ],
     "submenus": [
@@ -1273,6 +1550,14 @@
       {
         "id": "orderedExplorer.submenu.orderEmoji",
         "label": "↕️ Order"
+      },
+      {
+        "id": "orderedExplorer.submenu.splitter",
+        "label": "Splitter"
+      },
+      {
+        "id": "orderedExplorer.submenu.splitterEmoji",
+        "label": "↕️ Splitter"
       }
     ]
   },

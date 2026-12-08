@@ -12,7 +12,7 @@ Status definitions:
 | Active file-icon theme | Implemented | `TreeItem.resourceUri` |
 | Git/resource decorations | Implemented by host | Resource URI is supplied to VS Code |
 | File/folder hover tooltip | Implemented by host | Leave `TreeItem.tooltip` unset; VS Code formats the resource label and appends available decoration descriptions |
-| Expand/collapse | Implemented | One Collapse All action; roots stay expanded |
+| Expand/collapse | Implemented | One Collapse All action; roots stay expanded and splitter fold states are preserved by default |
 | Persistent expansion and selection | Implemented by host | Stable `TreeItem.id` values |
 | Multi-selection | Implemented | `canSelectMany` |
 | Keyboard navigation | Implemented | Native `TreeView` behavior |
@@ -37,8 +37,9 @@ Status definitions:
 | Drag reordering | Partial | Drop on file means place before target |
 | Exact native insertion indicator | Unavailable | Target item is exposed, pointer geometry is not |
 | Authoritative custom order | Implemented | Workspace settings and deterministic sorter |
+| Universal splitters (Ordered Explorer extension) | Implemented | Flat sibling boundaries with range folding, optional labels/indicators/counts, stable IDs, keyboard ordering, opt-in splitter drag ordering, workspace persistence and clipboard annotations; indentation and real resource paths are unchanged |
 | Configurable context-menu submenus and emoji titles | Implemented | `config.*` when clauses select grouped/flat and emoji/plain manifest entries |
-| Order metadata synchronization | Implemented | Extension-driven rename/move/delete |
+| Order metadata synchronization | Implemented | Extension-driven and native VS Code rename/move/delete; native events update tracked metadata |
 | Blank-area double-click | Unavailable | Public TreeView exposes no blank-surface event; no synthetic placeholder row is added |
 | Compact folders | Not implemented | Public tree can simulate it, but exact native semantics require a separate model layer |
 | File nesting | Not implemented | Planned; native Explorer nesting rules are not exposed as a reusable API |

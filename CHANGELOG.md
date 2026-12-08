@@ -1,5 +1,15 @@
 # Change Log
 
+## 1.5.0 — 2026-11-08
+
+- Add universal flat splitters with blank, horizontal-line, or arbitrary named boundaries, visibility-based sibling folding, stable identities, and local fold-state persistence. Splitters never parent or indent resources.
+- Add splitter creation, renaming, removal, keyboard movement, whole-section movement, and drag-and-drop ordering without fabricating filesystem resources.
+- Preserve wildcard placement and excluded/stale order entries during logical mutations, synchronize tracked metadata for native file operations, and preserve nested ordering when moving folders between workspace roots.
+- Add optional splitter visibility, fold indicators, item counts, and clipboard annotations. Preserve real paths and reject unsafe filesystem operations on virtual or mixed selections. Reveal unfolds only the required ranges.
+- Hide fold indicators by default and offer two native splitter rendering methods: aligned primary labels (default) with normal, small-cap or tiny raised modifier glyph presets (tiny by default, both compact presets with superscript digits), or smaller subdued description labels with their native margin.
+- Preserve splitter fold states when Collapse All is clicked by default; optionally fold splitter ranges with `orderedExplorer.splitters.collapseOnCollapseAll`.
+- Prevent splitter and mixed-selection drag moves by default; opt in through `orderedExplorer.splitters.allowDragAndDrop`. Keep file drops onto splitters and keyboard movement available.
+
 ## 1.4.0 — 2026-11-08
 
 - Add Reveal in Ordered Explorer to the editor-tab context menu, targeting the clicked workspace resource independently of the active editor and automatic reveal setting.
