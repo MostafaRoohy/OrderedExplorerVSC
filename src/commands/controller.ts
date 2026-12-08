@@ -5,7 +5,7 @@ import { OrderConfigurationService } from '../ordering/config';
 import { ReorderService } from '../ordering/reorder';
 import { AiCopyService } from '../services/aiCopy';
 import { FileOperationsService } from '../services/fileOperations';
-import { mayRevealTree } from '../services/revealPolicy';
+import { AutoRevealCoordinator, mayRevealTree, type EditorSnapshot } from '../services/revealPolicy';
 
 const MENU_PRESENTATION_ALIASES: Readonly<Record<string, string>> = {
     'orderedExplorer.menuEmoji.openToSide':                    'orderedExplorer.openToSide',
@@ -47,6 +47,7 @@ const MENU_PRESENTATION_ALIASES: Readonly<Record<string, string>> = {
 
 export class CommandController implements vscode.Disposable {
     private readonly disposables: vscode.Disposable[] = [];
+    private readonly autoReveal: AutoRevealCoordinator<vscode.Tab, vscode.TextEditor>;
     private isCollapsingAll = false;
 
     public constructor(
@@ -57,9 +58,16 @@ export class CommandController implements vscode.Disposable {
         private readonly configuration: OrderConfigurationService,
         private readonly aiCopy: AiCopyService,
     ) {
+        this.autoReveal = new AutoRevealCoordinator(
+            () => this.getEditorSnapshot(),
+            (isCurrent) => { void this.revealActiveFile(false, false, isCurrent); },
+        );
         this.register('orderedExplorer.refresh', () => this.provider.refresh());
         this.register('orderedExplorer.collapseAll', () => this.collapseAll());
-        this.register('orderedExplorer.revealActiveFile', () => this.revealActiveFile(true, true));
+        this.register('orderedExplorer.revealActiveFile', () => {
+            this.autoReveal.cancel();
+            return this.revealActiveFile(true, true);
+        });
         this.register('orderedExplorer.toggleExcluded', () => this.toggleExcluded());
         this.register('orderedExplorer.open', (item, selected) =>
             this.fileOperations.open(this.resolveNodes(item, selected)));
@@ -126,7 +134,12 @@ export class CommandController implements vscode.Disposable {
         }
 
         this.disposables.push(
+            this.autoReveal,
+            vscode.window.onDidChangeActiveTextEditor(() => this.autoReveal.request()),
+            vscode.window.tabGroups.onDidChangeTabs(() => this.autoReveal.tabsChanged()),
+            vscode.window.tabGroups.onDidChangeTabGroups(() => this.autoReveal.tabsChanged()),
             this.treeView.onDidCollapseElement(({ element }) => {
+                this.autoReveal.cancel();
                 if (element.isWorkspaceRoot && !this.isCollapsingAll) {
                     void this.keepRootExpanded(element);
                 }
@@ -135,6 +148,7 @@ export class CommandController implements vscode.Disposable {
     }
 
     public async initialize(): Promise<void> {
+        this.autoReveal.request(true);
         const roots = await this.provider.getChildren();
         for (const root of roots) {
             await this.keepRootExpanded(root);
@@ -144,8 +158,9 @@ export class CommandController implements vscode.Disposable {
     public async revealActiveFile(
         select: boolean = false,
         allowViewActivation: boolean = false,
+        isCurrent: () => boolean = () => true,
     ): Promise<void> {
-        if (!mayRevealTree(this.treeView.visible, allowViewActivation)) {
+        if (!isCurrent() || !mayRevealTree(this.treeView.visible, allowViewActivation)) {
             return;
         }
 
@@ -154,11 +169,14 @@ export class CommandController implements vscode.Disposable {
             return;
         }
         const folder = vscode.workspace.getWorkspaceFolder(editor.document.uri);
-        if (!folder || !this.configuration.get(folder).autoReveal) {
+        if (!folder || (!allowViewActivation && !this.configuration.get(folder).autoReveal)) {
             return;
         }
         const node = await this.provider.resolveNode(editor.document.uri);
-        if (!node) {
+        if (!node || !isCurrent()
+            || vscode.window.activeTextEditor !== editor
+            || !mayRevealTree(this.treeView.visible, allowViewActivation)
+            || (!allowViewActivation && !this.configuration.get(folder).autoReveal)) {
             return;
         }
         try {
@@ -174,6 +192,34 @@ export class CommandController implements vscode.Disposable {
 
     public dispose(): void {
         this.disposables.splice(0).forEach((disposable) => disposable.dispose());
+    }
+
+    private getEditorSnapshot(): EditorSnapshot<vscode.Tab, vscode.TextEditor> {
+        const activeTab = vscode.window.tabGroups.activeTabGroup.activeTab;
+        const activeEditor = vscode.window.activeTextEditor;
+        const input = activeTab?.input;
+        let tabModelReady = true;
+
+        if (activeEditor && activeTab) {
+            const uri = activeEditor.document.uri.toString();
+            if (input instanceof vscode.TabInputText) {
+                tabModelReady = input.uri.toString() === uri;
+            } else if (input instanceof vscode.TabInputTextDiff) {
+                tabModelReady = input.original.toString() === uri
+                    || input.modified.toString() === uri;
+            }
+            if (activeEditor.viewColumn !== undefined) {
+                tabModelReady = tabModelReady
+                    && activeEditor.viewColumn === activeTab.group.viewColumn;
+            }
+        }
+
+        return {
+            activeTab,
+            tabs: vscode.window.tabGroups.all.flatMap((group) => group.tabs),
+            activeEditor,
+            tabModelReady,
+        };
     }
 
     private register(
@@ -218,6 +264,7 @@ export class CommandController implements vscode.Disposable {
     }
 
     private async collapseAll(): Promise<void> {
+        this.autoReveal.cancel();
         this.isCollapsingAll = true;
         try {
             await vscode.commands.executeCommand(

@@ -1,5 +1,11 @@
 # Change Log
 
+## 1.1.0 — 2026-11-08
+
+- Preserve collapsed Explorer folders when closing the active editor activates an already-open tab.
+- Preserve auto-reveal for deliberate navigation and new preview files; cancel pending automatic reveals on collapse or explicit reveal.
+- Allow the explicit Reveal Active File command even when automatic reveal is disabled.
+
 ## 1.0.0
 
 - Promote Ordered Explorer to its first stable release.

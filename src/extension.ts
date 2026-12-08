@@ -45,16 +45,12 @@ export function activate(context: vscode.ExtensionContext): void {
         provider,
         commands,
         watcher,
-        vscode.window.onDidChangeActiveTextEditor(() => {
-            void commands.revealActiveFile(false);
-        }),
         vscode.workspace.onDidRenameFiles(() => provider.refresh()),
         vscode.workspace.onDidCreateFiles(() => provider.refresh()),
         vscode.workspace.onDidDeleteFiles(() => provider.refresh()),
     );
 
     void commands.initialize();
-    void commands.revealActiveFile(false);
 }
 
 export function deactivate(): void {

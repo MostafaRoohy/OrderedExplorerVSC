@@ -17,7 +17,7 @@ Status definitions:
 | Keyboard navigation | Implemented | Native `TreeView` behavior |
 | Open file | Implemented | `vscode.open` |
 | Open to side | Implemented | `vscode.open` with side column |
-| Auto-reveal active file | Implemented | Reveals only while Ordered Explorer is visible; explicit reveal may activate the view |
+| Auto-reveal active file | Implemented | Reveals on navigation while visible; preserves expansion when closing the active tab activates an already-open tab; explicit reveal may activate the view independently of the automatic setting |
 | Refresh and file watching | Implemented | `FileSystemWatcher` plus targeted refresh |
 | Multi-root workspace | Implemented | Per-root configuration |
 | Remote and virtual filesystems | Implemented | `vscode.workspace.fs` |
@@ -38,8 +38,8 @@ Status definitions:
 | Configurable context-menu submenus and emoji titles | Implemented | `config.*` when clauses select grouped/flat and emoji/plain manifest entries |
 | Order metadata synchronization | Implemented | Extension-driven rename/move/delete |
 | Blank-area double-click | Unavailable | Public TreeView exposes no blank-surface event; no synthetic placeholder row is added |
-| Compact folders | Unavailable in v0.7.0 | Public tree can simulate it, but exact native semantics require a separate model layer |
-| File nesting | Unavailable in v0.7.0 | Planned; native Explorer nesting rules are not exposed as a reusable API |
+| Compact folders | Not implemented | Public tree can simulate it, but exact native semantics require a separate model layer |
+| File nesting | Not implemented | Planned; native Explorer nesting rules are not exposed as a reusable API |
 | Inline rename control | Unavailable | Private Workbench editor |
 | Native Explorer clipboard state | Unavailable | Private Explorer service |
 | Replace `workbench.explorer.fileView` | Unavailable | VS Code permits only contributed views |
