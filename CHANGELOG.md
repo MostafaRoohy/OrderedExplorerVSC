@@ -1,5 +1,9 @@
 # Change Log
 
+## 1.2.0 — 2026-11-08
+
+- Use VS Code's native resource-label tooltips for files, directories and workspace roots instead of custom Markdown URI code blocks.
+
 ## 1.1.0 — 2026-11-08
 
 - Preserve collapsed Explorer folders when closing the active editor activates an already-open tab.

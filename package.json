@@ -2,7 +2,7 @@
   "name": "ordered-explorer",
   "displayName": "Ordered Explorer",
   "description": "A native-looking workspace explorer with authoritative custom file ordering stored in .code-workspace settings.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "mostafaroohy-local",
   "license": "MIT",
   "engines": {

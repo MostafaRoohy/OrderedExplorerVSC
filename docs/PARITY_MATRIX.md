@@ -11,6 +11,7 @@ Status definitions:
 | Native tree styling and themes | Implemented | VS Code `TreeView` renderer |
 | Active file-icon theme | Implemented | `TreeItem.resourceUri` |
 | Git/resource decorations | Implemented by host | Resource URI is supplied to VS Code |
+| File/folder hover tooltip | Implemented by host | Leave `TreeItem.tooltip` unset; VS Code formats the resource label and appends available decoration descriptions |
 | Expand/collapse | Implemented | One Collapse All action; roots stay expanded |
 | Persistent expansion and selection | Implemented by host | Stable `TreeItem.id` values |
 | Multi-selection | Implemented | `canSelectMany` |

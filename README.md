@@ -6,24 +6,24 @@ The order is stored in the saved `.code-workspace` file under its `settings` obj
 
 ## Install a prebuilt VSIX
 
-When you already have `ordered-explorer-1.1.0.vsix`, install it from VS Code:
+When you already have `ordered-explorer-1.2.0.vsix`, install it from VS Code:
 
 1. Open **Extensions**.
 2. Open the `...` menu.
 3. Choose **Install from VSIX...**.
-4. Select `ordered-explorer-1.1.0.vsix`.
+4. Select `ordered-explorer-1.2.0.vsix`.
 5. Reload VS Code.
 
 Or install it from a terminal opened in the directory containing the VSIX:
 
 ```bash
-code --install-extension ./ordered-explorer-1.1.0.vsix
+code --install-extension ./ordered-explorer-1.2.0.vsix
 ```
 
 Use `--force` when reinstalling the same extension version after rebuilding it:
 
 ```bash
-code --install-extension ./ordered-explorer-1.1.0.vsix --force
+code --install-extension ./ordered-explorer-1.2.0.vsix --force
 ```
 
 ## Build a VSIX from source
@@ -60,13 +60,13 @@ After the command succeeds, the generated package appears in the repository root
 
 ```text
 OrderedExplorerVSC/
-└── ordered-explorer-1.1.0.vsix
+└── ordered-explorer-1.2.0.vsix
 ```
 
 Install that generated package with:
 
 ```bash
-code --install-extension ./ordered-explorer-1.1.0.vsix
+code --install-extension ./ordered-explorer-1.2.0.vsix
 ```
 
 ### Build from a downloaded source archive
@@ -78,7 +78,7 @@ npm ci
 npm run package:vsix
 ```
 
-The result is the same `ordered-explorer-1.1.0.vsix` file in the project root.
+The result is the same `ordered-explorer-1.2.0.vsix` file in the project root.
 
 ### What the packaging command does
 
@@ -171,10 +171,10 @@ On Linux and Windows, you can also enable the VS Code command-line launcher and 
 
 #### Reinstalling does not appear to change the extension
 
-When rebuilding version `1.1.0`, force the reinstall and reload VS Code:
+When rebuilding version `1.2.0`, force the reinstall and reload VS Code:
 
 ```bash
-code --install-extension ./ordered-explorer-1.1.0.vsix --force
+code --install-extension ./ordered-explorer-1.2.0.vsix --force
 ```
 
 For distributed releases, increment the `version` field in `package.json` before packaging a new release.
@@ -477,6 +477,7 @@ Changing either setting updates the menu without recompiling the extension.
 ## Implemented behaviors
 
 - Native VS Code tree rendering, themes, extension icon, file icons, keyboard navigation and multi-selection.
+- Native resource-label hover tooltips, with host-formatted paths and available file-decoration descriptions.
 - File opening and opening to the side.
 - Workspace root and nested-directory ordering.
 - Exact mixed file/directory order.

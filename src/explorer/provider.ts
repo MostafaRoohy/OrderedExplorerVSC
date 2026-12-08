@@ -30,7 +30,8 @@ export class OrderedExplorerProvider implements vscode.TreeDataProvider<Explorer
         item.id = node.id;
         item.resourceUri = node.uri;
         item.contextValue = node.contextValue;
-        item.tooltip = this.createTooltip(node);
+        // Leave tooltip unset so VS Code uses its native resource label,
+        // including platform/remote path formatting and file decorations.
         item.accessibilityInformation = {
             label: `${node.isDirectory ? 'Folder' : 'File'} ${node.name}`,
             role: 'treeitem',
@@ -276,15 +277,6 @@ export class OrderedExplorerProvider implements vscode.TreeDataProvider<Explorer
     private cacheNode(node: ExplorerNode): ExplorerNode {
         this.nodeCache.set(node.uri.toString(), node);
         return node;
-    }
-
-    private createTooltip(node: ExplorerNode): vscode.MarkdownString {
-        const tooltip = new vscode.MarkdownString(undefined, true);
-        tooltip.appendCodeblock(node.uri.toString());
-        if (node.isSymbolicLink) {
-            tooltip.appendMarkdown('\nSymbolic link');
-        }
-        return tooltip;
     }
 
     private errorMessage(error: unknown): string {
