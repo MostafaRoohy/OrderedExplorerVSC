@@ -68,6 +68,8 @@ export class CommandController implements vscode.Disposable {
             this.autoReveal.cancel();
             return this.revealActiveFile(true, true);
         });
+        this.register<vscode.Uri>('orderedExplorer.revealInOrderedExplorer', (uri) =>
+            this.revealResource(uri));
         this.register('orderedExplorer.toggleExcluded', () => this.toggleExcluded());
         this.register('orderedExplorer.open', (item, selected) =>
             this.fileOperations.open(this.resolveNodes(item, selected)));
@@ -194,6 +196,34 @@ export class CommandController implements vscode.Disposable {
         this.disposables.splice(0).forEach((disposable) => disposable.dispose());
     }
 
+    private async revealResource(resource?: vscode.Uri): Promise<void> {
+        // The editor-tab context menu supplies the clicked resource, even
+        // when that editor is not active. Only palette invocation falls back.
+        const uri = resource === undefined
+            ? vscode.window.activeTextEditor?.document.uri
+            : resource;
+        if (!(uri instanceof vscode.Uri) || !vscode.workspace.getWorkspaceFolder(uri)) {
+            void vscode.window.showWarningMessage('Select a file inside an open workspace to reveal in Ordered Explorer.');
+            return;
+        }
+
+        this.autoReveal.cancel();
+        const node = await this.provider.resolveNode(uri);
+        if (!node) {
+            void vscode.window.showWarningMessage('The requested resource is not available in Ordered Explorer.');
+            return;
+        }
+
+        // This is an explicit action, independent of automatic reveal and
+        // view visibility. Cancel any reveal queued during node resolution.
+        this.autoReveal.cancel();
+        try {
+            await this.treeView.reveal(node, { select: true, focus: true, expand: false });
+        } catch {
+            void vscode.window.showWarningMessage('Could not reveal the requested resource in Ordered Explorer. It may be excluded or no longer exist.');
+        }
+    }
+
     private getEditorSnapshot(): EditorSnapshot<vscode.Tab, vscode.TextEditor> {
         const activeTab = vscode.window.tabGroups.activeTabGroup.activeTab;
         const activeEditor = vscode.window.activeTextEditor;
@@ -222,13 +252,13 @@ export class CommandController implements vscode.Disposable {
         };
     }
 
-    private register(
+    private register<Item = ExplorerNode>(
         command: string,
-        handler: (item?: ExplorerNode, selected?: readonly ExplorerNode[]) => unknown,
+        handler: (item?: Item, selected?: readonly ExplorerNode[]) => unknown,
     ): void {
         this.disposables.push(vscode.commands.registerCommand(
             command,
-            async (item?: ExplorerNode, selected?: readonly ExplorerNode[]) => {
+            async (item?: Item, selected?: readonly ExplorerNode[]) => {
                 try {
                     await handler(item, selected);
                 } catch (error) {

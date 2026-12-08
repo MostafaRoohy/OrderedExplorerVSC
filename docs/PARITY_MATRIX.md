@@ -19,6 +19,7 @@ Status definitions:
 | Open file | Implemented | `vscode.open` |
 | Open to side | Implemented | `vscode.open` with side column |
 | Auto-reveal active file | Implemented | Reveals on navigation while visible; preserves expansion when closing the active tab activates an already-open tab; explicit reveal may activate the view independently of the automatic setting |
+| Reveal from editor tab | Implemented | Separate Reveal in Ordered Explorer action beside the native command; reveals the clicked resource, selects it and focuses the contributed view |
 | Refresh and file watching | Implemented | `FileSystemWatcher` plus targeted refresh |
 | Multi-root workspace | Implemented | Per-root configuration |
 | Remote and virtual filesystems | Implemented | `vscode.workspace.fs` |

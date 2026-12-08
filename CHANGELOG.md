@@ -1,5 +1,9 @@
 # Change Log
 
+## 1.4.0 — 2026-11-08
+
+- Add Reveal in Ordered Explorer to the editor-tab context menu, targeting the clicked workspace resource independently of the active editor and automatic reveal setting.
+
 ## 1.3.0 — 2026-11-08
 
 - Remove the six move and placement actions from flat and grouped context menus, with or without emoji labels. Preserve their commands, existing Alt+Up/Alt+Down shortcuts, and Remove Custom Position.

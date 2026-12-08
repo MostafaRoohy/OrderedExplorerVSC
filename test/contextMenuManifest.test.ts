@@ -74,6 +74,21 @@ function submenuCommands(menu: string): string[] {
 }
 
 describe('context-menu manifest', () => {
+    it('adds a separate resource-specific reveal action beside the native editor-tab action', () => {
+        expect(manifest.contributes.commands).toContainEqual(expect.objectContaining({
+            command: 'orderedExplorer.revealInOrderedExplorer',
+            title: 'Reveal in Ordered Explorer',
+        }));
+        expect(manifest.contributes.menus['editor/title/context']).toEqual([
+            {
+                command: 'orderedExplorer.revealInOrderedExplorer',
+                when: 'isFileSystemResource && workspaceFolderCount > 0',
+                group: '2_files@2',
+            },
+        ]);
+        expect(manifest.contributes.commands.some((entry) => entry.command === 'revealInExplorer')).toBe(false);
+    });
+
     it('contributes enabled-by-default submenu and emoji settings', () => {
         const properties = configurationProperties();
 
